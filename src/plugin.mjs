@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { DEFAULTS } from "./options.mjs";
 import { startPageService } from "./page-service.mjs";
 
+const packageSpec = /^(?:magpie-call-compact|@magpie-community\/middleware-call-compact)(?:@[^/]+)?$/;
+
 // A one-shot Magpie CLI process replaces pagePort with a free port. Only
 // the host bound to the saved port may publish provider routes on disk.
 async function savedOptions() {
@@ -17,7 +19,7 @@ async function savedOptions() {
     if (isAbsolute(path) || path.startsWith(".")) {
       const target = await realpath(resolve(path)).catch(() => null);
       if (!target || relative(ownDirectory, target) !== "") continue;
-    } else if (spec.split("@")[0] !== "magpie-call-compact") continue;
+    } else if (!packageSpec.test(spec)) continue;
     return options ?? {};
   }
 }

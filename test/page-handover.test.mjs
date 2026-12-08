@@ -8,6 +8,25 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import plugin from "../src/plugin.mjs";
 
+test("the scoped market package loads its saved settings", async () => {
+  const root = await mkdtemp(join(tmpdir(), "call-compact-market-"));
+  process.env.XDG_CONFIG_HOME = root;
+  const config = join(root, "magpie");
+  await mkdir(config);
+  const probe = createServer();
+  await new Promise(resolve => probe.listen(0, "127.0.0.1", resolve));
+  const pagePort = probe.address().port;
+  await new Promise(resolve => probe.close(resolve));
+  const options = { stateDir: join(root, "state"), pagePort };
+  const entry = { spec: "@magpie-community/middleware-call-compact@0.3.8", options };
+  await writeFile(join(config, "plugins.json"), JSON.stringify({ plugins: [entry] }));
+
+  await plugin({}, options);
+  const page = await fetch(`http://127.0.0.1:${pagePort}/`);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /name="call-compact-token"/);
+});
+
 test("a replacement host serves the saved port after the old host releases it", async () => {
   const root = await mkdtemp(join(tmpdir(), "call-compact-handover-"));
   process.env.XDG_CONFIG_HOME = root;
@@ -27,7 +46,9 @@ test("a replacement host serves the saved port after the old host releases it", 
       const page = await fetch(`http://127.0.0.1:${pagePort}/`);
       assert.match(await page.text(), /name="call-compact-token"/);
       return;
-    } catch (error) { if (error.cause?.code !== "ECONNREFUSED") throw error; }
+    } catch (error) {
+      if ((error.cause?.code ?? error.code) !== "ECONNREFUSED") throw error;
+    }
     await delay(100);
   }
   assert.fail("The replacement plugin did not take over the saved port");

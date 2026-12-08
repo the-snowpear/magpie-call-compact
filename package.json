@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "./src/plugin.mjs",
-  "description": "Track model calls and trigger native Codex, Claude Desktop and Claude Code compaction through Magpie, with an integrated management page.",
+  "description": "Per-agent context compaction for Codex and Claude in Magpie, including session turn limits on providers such as 星驰 (Xingchi) and Omni.",
   "license": "MIT",
   "engines": { "bun": ">=1.4.2", "node": ">=22" },
   "files": ["src/", "page/", "bin/", "README.md", "LICENSE", "options.example.json"],
@@ -19,7 +19,7 @@
     "test:page": "node scripts/page-smoke.mjs",
     "pack:plugin": "node scripts/pack.mjs"
   },
-  "keywords": ["magpie-plugin", "magpie", "codex", "claude-desktop", "claude-code", "compaction"],
+  "keywords": ["magpie-plugin", "magpie", "codex", "claude-desktop", "claude-code", "compaction", "turn-limit", "星驰", "xingchi", "omni"],
   "magpie": {
     "page": {
       "title": "Call Compact",

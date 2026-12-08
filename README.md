@@ -2,6 +2,8 @@
 
 按模型调用次数，请求 Codex、Claude Desktop / Claude Code 执行原生上下文压缩。一次模型调用记 1 次，包含工具循环与子代理请求。默认阈值 95，可以改成 100 或其他正整数。
 
+适用于星驰（Xingchi）、Omni 等设有会话轮次上限的供应商。启用「遇到会话限次时请求压缩」后，插件在识别到上游限次时请求客户端压缩。主代理与每个子代理分别跟踪，恢复取决于供应商的限次报错格式和摘要请求支持。有关配置与限制，请参阅[遇到上游会话限次](#遇到上游会话限次)。
+
 **0.3.6 支持为 Claude 的原生摘要选择专用供应商。** 在「压缩设置 → Claude 压缩供应商」选择 Magpie 目录里的供应商和模型并保存。该模型会收到原生摘要请求所需的历史，包括其中的工具结果。摘要安装后，主对话或子代理继续使用原对话模型。默认沿用对话供应商。启用专用摘要需要通过插件转发接管原供应商的 Responses 或 Anthropic API。
 
 **0.3.7 修复新版 Magpie 规范化 API 地址后的 502。** 转发地址改用 `responses-api` 等协议标记，避免末尾的 `/responses` 被移除。升级时自动迁移旧转发地址，并从本机路由记录保留真实上游。
@@ -18,9 +20,13 @@
 
 验证环境为 Magpie **0.1.5000**、Codex **0.171.0** 与本机 Claude 引擎。需要 Magpie 的 Gateway Hooks、内置 Middleware 插件和页面本地服务。不需要 npm 依赖。
 
+在 Magpie 的「插件 → 发现」中搜索「轮次压缩」、Call Compact、星驰或 Omni。市场条目上线后，可在页面安装，也可运行以下命令。
+
 ```bash
-magpie plugin add "C:/Users/123/Documents/Playground 2/magpie-call-compact"
+magpie plugin add @magpie-community/middleware-call-compact
 ```
+
+从本地源码安装时，在插件目录下运行 `magpie plugin add .`。
 
 打开 Magpie 侧栏「插件 → 轮次压缩 → 压缩设置」，从本机模型目录勾选适用供应商，填写触发次数后保存。供应商支持搜索、多选；路由组单独列出。已有的显式 `modelPrefixes: ["供应商/"]` 会迁移为勾选项，其余高级前缀保留。
 
@@ -130,8 +136,8 @@ npm run pack:plugin
 
 ```bash
 node bin/call-compact.mjs restore-relay
-magpie plugin off magpie-call-compact
-# 或 magpie plugin rm magpie-call-compact
+magpie plugin off @magpie-community/middleware-call-compact
+# 或 magpie plugin rm @magpie-community/middleware-call-compact
 ```
 
 自定义状态目录时给还原命令加 `--state-dir 路径`。还原完成后原供应商地址继续可用。插件不修改 Codex、Claude Desktop 或 Claude Code 的配置和会话文件。
